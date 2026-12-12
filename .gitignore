@@ -1,0 +1,31 @@
+# Build files
+bin/
+obj/
+.vs/
+TestResults/
+
+# Local databases and user data
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+UploadedFiles/
+
+# Secrets and environment settings
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Development.json
+
+# Visual Studio user files
+*.user
+*.suo
+
+# Logs and backups
+*.log
+*.backup
+*.before-deployment
+*.zip

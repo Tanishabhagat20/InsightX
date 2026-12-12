@@ -1,0 +1,947 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightX | Business Intelligence Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fa;
+            color: #202838;
+        }
+
+        header {
+            background: #17243b;
+            color: white;
+            padding: 24px 5%;
+        }
+
+            header h1 {
+                font-size: 28px;
+                letter-spacing: 1px;
+            }
+
+            header p {
+                color: #b9c7da;
+                margin-top: 7px;
+            }
+
+        main {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            margin-bottom: 16px;
+            font-size: 19px;
+        }
+
+        .toolbar, .upload-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        select, input {
+            padding: 10px;
+            border: 1px solid #d8deea;
+            border-radius: 6px;
+            background: white;
+        }
+
+        button, .download {
+            padding: 11px 15px;
+            border: none;
+            border-radius: 6px;
+            background: #3155a4;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+            button:hover, .download:hover {
+                background: #243f7b;
+            }
+
+            button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+        .upload-box h3 {
+            margin-bottom: 15px;
+        }
+
+        .upload-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .upload-info, .note {
+            color: #68758a;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .upload-status {
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .status {
+            color: #53627a;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+            .card p {
+                font-size: 13px;
+                color: #68758a;
+                margin-bottom: 12px;
+            }
+
+            .card h2 {
+                font-size: 22px;
+                overflow-wrap: anywhere;
+            }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .chart-box, .table-box, .quality-section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+        }
+
+            .chart-box h3, .table-box h3, .quality-section h3 {
+                margin-bottom: 18px;
+                font-size: 17px;
+            }
+
+        .chart-container {
+            height: 280px;
+            position: relative;
+        }
+
+        .quality-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+        }
+
+        .quality-card {
+            background: #f4f6fa;
+            padding: 18px;
+            border-radius: 8px;
+        }
+
+            .quality-card p {
+                color: #68758a;
+                font-size: 13px;
+                margin-bottom: 10px;
+            }
+
+            .quality-card h2 {
+                font-size: 23px;
+            }
+
+        .quality-section h4 {
+            margin: 24px 0 12px;
+        }
+
+        .table-box {
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 550px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e8ebf1;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f4f6fa;
+        }
+
+        .note {
+            margin-top: 12px;
+        }
+
+        @media(max-width: 600px) {
+            main {
+                padding: 0 12px;
+            }
+
+            .toolbar {
+                align-items: stretch;
+            }
+
+            .field, select, input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>InsightX.</h1>
+        <p>Business Intelligence & Analytics Platform</p>
+    </header>
+
+    <main>
+
+        <!-- CSV UPLOAD -->
+
+        <section class="upload-box">
+
+            <h3>Upload New Dataset</h3>
+
+            <div class="upload-controls">
+
+                <input type="file"
+                       id="csvFile"
+                       accept=".csv,text/csv">
+
+                <button id="uploadButton">
+                    Upload CSV
+                </button>
+
+            </div>
+
+            <p class="upload-info">
+                Upload CSV files up to 10 MB.
+            </p>
+
+            <p class="upload-status" id="uploadStatus"></p>
+
+        </section>
+
+        <!-- FILTERS -->
+
+        <section class="toolbar">
+
+            <div class="field">
+                <label for="datasetSelect">Select Dataset</label>
+                <select id="datasetSelect">
+                    <option value="">Loading datasets...</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="categorySelect">Category</label>
+                <select id="categorySelect">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="startDate">Start Date</label>
+                <input type="date" id="startDate">
+            </div>
+
+            <div class="field">
+                <label for="endDate">End Date</label>
+                <input type="date" id="endDate">
+            </div>
+
+            <button id="refreshButton">Apply Filters</button>
+
+            <a class="download" id="downloadLink" href="#">
+                Download CSV
+            </a>
+
+        </section>
+
+        <p class="status" id="status">Loading dashboard...</p>
+
+        <!-- BUSINESS OVERVIEW -->
+
+        <h3 class="section-title">Business Overview</h3>
+
+        <section class="cards">
+
+            <div class="card">
+                <p>Total Sales</p>
+                <h2 id="totalSales">₹0</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Quantity</p>
+                <h2 id="totalQuantity">0</h2>
+            </div>
+
+            <div class="card">
+                <p>Average Sale</p>
+                <h2 id="averageSale">₹0</h2>
+            </div>
+
+            <div class="card">
+                <p>Highest Sale</p>
+                <h2 id="highestSale">₹0</h2>
+            </div>
+
+            <div class="card">
+                <p>Lowest Sale</p>
+                <h2 id="lowestSale">₹0</h2>
+            </div>
+
+            <div class="card">
+                <p>Matching Records</p>
+                <h2 id="totalRecords">0</h2>
+            </div>
+
+            <div class="card">
+                <p>Detected Anomalies</p>
+                <h2 id="anomalyCount">0</h2>
+            </div>
+
+        </section>
+
+        <!-- CHARTS -->
+
+        <h3 class="section-title">Sales Analytics</h3>
+
+        <section class="charts">
+
+            <div class="chart-box">
+                <h3>Sales by Category</h3>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-box">
+                <h3>Daily Sales Trend</h3>
+                <div class="chart-container">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- DATA QUALITY -->
+
+        <section class="quality-section">
+
+            <h3>Data Quality Overview</h3>
+
+            <div class="quality-cards">
+
+                <div class="quality-card">
+                    <p>Total Rows</p>
+                    <h2 id="qualityRows">0</h2>
+                </div>
+
+                <div class="quality-card">
+                    <p>Total Columns</p>
+                    <h2 id="qualityColumns">0</h2>
+                </div>
+
+                <div class="quality-card">
+                    <p>Duplicate Rows</p>
+                    <h2 id="qualityDuplicates">0</h2>
+                </div>
+
+                <div class="quality-card">
+                    <p>Missing Cells</p>
+                    <h2 id="qualityMissing">0</h2>
+                </div>
+
+            </div>
+
+            <h4>Missing Values by Column</h4>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Column</th>
+                        <th>Missing Values</th>
+                    </tr>
+                </thead>
+
+                <tbody id="missingValuesTable">
+                    <tr>
+                        <td colspan="2">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </section>
+
+        <!-- DATASET RECORDS -->
+
+        <section class="table-box">
+
+            <h3>Dataset Records</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Sales</th>
+                        <th>Quantity</th>
+                    </tr>
+                </thead>
+
+                <tbody id="dataTable">
+                    <tr>
+                        <td colspan="5">Loading records...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="note" id="tableNote"></p>
+
+        </section>
+
+    </main>
+
+    <script>
+
+            const API = "/api/datasets";
+
+            let categoryChart = null;
+            let salesChart = null;
+
+            const datasetSelect = document.getElementById("datasetSelect");
+            const categorySelect = document.getElementById("categorySelect");
+            const statusText = document.getElementById("status");
+
+            // CURRENCY FORMAT
+
+            function money(value) {
+                return new Intl.NumberFormat("en-IN", {
+                    style: "currency",
+                    currency: "INR",
+                    maximumFractionDigits: 2
+                }).format(Number(value) || 0);
+            }
+
+            // API REQUEST
+
+            async function request(url) {
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    const message = await response.text();
+                    throw new Error(message || "API request failed.");
+                }
+
+                return await response.json();
+            }
+
+            // LOAD DATASETS
+
+            async function loadDatasets(preferredId = null, selectLatest = false) {
+
+                try {
+
+                    const datasets = await request(API);
+
+                    const available = datasets.filter(
+                        dataset => dataset.storedFileName
+                    );
+
+                    datasetSelect.innerHTML = "";
+
+                    available.forEach(dataset => {
+
+                        const option = document.createElement("option");
+
+                        option.value = dataset.id;
+                        option.textContent =
+                            `${dataset.name} (ID: ${dataset.id})`;
+
+                        datasetSelect.appendChild(option);
+                    });
+
+                    if (available.length === 0) {
+                        throw new Error("No uploaded datasets found.");
+                    }
+
+                    if (preferredId &&
+                        available.some(d => Number(d.id) === Number(preferredId))) {
+
+                        datasetSelect.value = preferredId;
+
+                    } else if (selectLatest) {
+
+                        datasetSelect.value = available[available.length - 1].id;
+
+                    } else {
+
+                        const original = available.find(d => d.id === 2);
+
+                        datasetSelect.value = original
+                            ? original.id
+                            : available[0].id;
+                    }
+
+                    await loadDashboard();
+
+                } catch (error) {
+
+                    statusText.textContent = "Error: " + error.message;
+                }
+            }
+
+            // UPLOAD CSV
+
+            async function uploadDataset() {
+
+                const fileInput = document.getElementById("csvFile");
+                const uploadButton = document.getElementById("uploadButton");
+                const uploadStatus = document.getElementById("uploadStatus");
+
+                const file = fileInput.files[0];
+
+                if (!file) {
+                    uploadStatus.textContent = "Please select a CSV file.";
+                    return;
+                }
+
+                if (!file.name.toLowerCase().endsWith(".csv")) {
+                    uploadStatus.textContent = "Only CSV files are allowed.";
+                    return;
+                }
+
+                if (file.size > 10 * 1024 * 1024) {
+                    uploadStatus.textContent = "File size cannot exceed 10 MB.";
+                    return;
+                }
+
+                const formData = new FormData();
+
+                // This field name must match IFormFile file in the API.
+                formData.append("file", file);
+
+                uploadButton.disabled = true;
+                uploadStatus.textContent = "Uploading your dataset...";
+
+                try {
+
+                    const response = await fetch(`${API}/upload`, {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    const responseText = await response.text();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            responseText || "Dataset upload failed."
+                        );
+                    }
+
+                    let uploadedDataset = null;
+
+                    if (responseText) {
+                        try {
+                            uploadedDataset = JSON.parse(responseText);
+                        } catch {
+                            uploadedDataset = null;
+                        }
+                    }
+
+                    fileInput.value = "";
+
+                    uploadStatus.textContent =
+                        "Upload successful! Refreshing dashboard...";
+
+                    // Select the newly uploaded dataset.
+                    await loadDatasets(
+                        uploadedDataset?.id,
+                        !uploadedDataset?.id
+                    );
+
+                    uploadStatus.textContent =
+                        "Dataset uploaded successfully!";
+
+                } catch (error) {
+
+                    uploadStatus.textContent =
+                        "Upload error: " + error.message;
+
+                } finally {
+
+                    uploadButton.disabled = false;
+                }
+            }
+
+            // LOAD DASHBOARD
+
+            async function loadDashboard() {
+
+                const id = datasetSelect.value;
+
+                if (!id) return;
+
+                statusText.textContent = "Loading analytics...";
+
+                try {
+
+                    // CHART DATA
+
+                    const chartInfo = await request(`${API}/${id}/charts`);
+
+                    const previousCategory = categorySelect.value;
+
+                    categorySelect.innerHTML = "";
+
+                    const allOption = document.createElement("option");
+
+                    allOption.value = "";
+                    allOption.textContent = "All Categories";
+
+                    categorySelect.appendChild(allOption);
+
+                    (chartInfo.salesByCategory || []).forEach(item => {
+
+                        const option = document.createElement("option");
+
+                        option.value = item.category;
+                        option.textContent = item.category;
+
+                        categorySelect.appendChild(option);
+                    });
+
+                    const categoryExists = Array.from(
+                        categorySelect.options
+                    ).some(option => option.value === previousCategory);
+
+                    if (categoryExists) {
+                        categorySelect.value = previousCategory;
+                    }
+
+                    // FILTERS
+
+                    const params = new URLSearchParams();
+
+                    if (categorySelect.value) {
+                        params.set("category", categorySelect.value);
+                    }
+
+                    const start = document.getElementById("startDate").value;
+                    const end = document.getElementById("endDate").value;
+
+                    if (start) params.set("startDate", start);
+                    if (end) params.set("endDate", end);
+
+                    const filtered = await request(
+                        `${API}/${id}/filter?${params.toString()}`
+                    );
+
+                    const rows = filtered.rows || [];
+
+                    // KPI CARDS
+
+                    document.getElementById("totalSales").textContent =
+                        money(filtered.totalSales);
+
+                    document.getElementById("totalQuantity").textContent =
+                        filtered.totalQuantity;
+
+                    document.getElementById("averageSale").textContent =
+                        money(filtered.averageSale);
+
+                    document.getElementById("totalRecords").textContent =
+                        filtered.matchingRows;
+
+                    const salesValues = rows.map(row => Number(row.sales));
+
+                    document.getElementById("highestSale").textContent =
+                        money(salesValues.length ? Math.max(...salesValues) : 0);
+
+                    document.getElementById("lowestSale").textContent =
+                        money(salesValues.length ? Math.min(...salesValues) : 0);
+
+                    // ANOMALIES
+
+                    try {
+
+                        const anomalyData = await request(
+                            `${API}/${id}/anomalies`
+                        );
+
+                        document.getElementById("anomalyCount").textContent =
+                            anomalyData.anomalyCount;
+
+                    } catch {
+
+                        document.getElementById("anomalyCount").textContent =
+                            "N/A";
+                    }
+
+                    // DATA PROFILE
+
+                    const profile = await request(`${API}/${id}/profile`);
+
+                    renderProfile(profile);
+
+                    // CHARTS AND RECORDS
+
+                    renderCharts(rows);
+                    renderTable(rows);
+
+                    // DOWNLOAD
+
+                    document.getElementById("downloadLink").href =
+                        `${API}/${id}/download`;
+
+                    statusText.textContent =
+                        `Showing ${rows.length} records for dataset ID ${id}.`;
+
+                } catch (error) {
+
+                    statusText.textContent = "Error: " + error.message;
+                }
+            }
+
+            // DATA QUALITY
+
+            function renderProfile(profile) {
+
+                const missingValues = profile.missingValues || {};
+
+                const totalMissing = Object.values(missingValues)
+                    .reduce(
+                        (total, value) => total + Number(value || 0),
+                        0
+                    );
+
+                document.getElementById("qualityRows").textContent =
+                    profile.totalRows;
+
+                document.getElementById("qualityColumns").textContent =
+                    profile.totalColumns;
+
+                document.getElementById("qualityDuplicates").textContent =
+                    profile.duplicateRows;
+
+                document.getElementById("qualityMissing").textContent =
+                    totalMissing;
+
+                const table = document.getElementById("missingValuesTable");
+
+                table.innerHTML = "";
+
+                Object.entries(missingValues).forEach(([column, count]) => {
+
+                    const row = document.createElement("tr");
+
+                    const columnCell = document.createElement("td");
+                    columnCell.textContent = column;
+
+                    const countCell = document.createElement("td");
+                    countCell.textContent = count;
+
+                    row.appendChild(columnCell);
+                    row.appendChild(countCell);
+
+                    table.appendChild(row);
+                });
+            }
+
+            // CREATE CHARTS
+
+            function renderCharts(rows) {
+
+                const categoryTotals = {};
+                const dateTotals = {};
+
+                rows.forEach(row => {
+
+                    const category = row.category || "Uncategorized";
+                    const date = row.date || "Unknown";
+
+                    categoryTotals[category] =
+                        (categoryTotals[category] || 0) +
+                        Number(row.sales);
+
+                    dateTotals[date] =
+                        (dateTotals[date] || 0) +
+                        Number(row.sales);
+                });
+
+                if (categoryChart) categoryChart.destroy();
+                if (salesChart) salesChart.destroy();
+
+                categoryChart = new Chart(
+                    document.getElementById("categoryChart"),
+                    {
+                        type: "bar",
+                        data: {
+                            labels: Object.keys(categoryTotals),
+                            datasets: [{
+                                label: "Total Sales",
+                                data: Object.values(categoryTotals)
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false
+                        }
+                    }
+                );
+
+                const sortedDates = Object.keys(dateTotals).sort();
+
+                salesChart = new Chart(
+                    document.getElementById("salesChart"),
+                    {
+                        type: "line",
+                        data: {
+                            labels: sortedDates,
+                            datasets: [{
+                                label: "Daily Sales",
+                                data: sortedDates.map(
+                                    date => dateTotals[date]
+                                ),
+                                tension: 0.3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false
+                        }
+                    }
+                );
+            }
+
+            // DATA TABLE
+
+            function renderTable(rows) {
+
+                const table = document.getElementById("dataTable");
+
+                table.innerHTML = "";
+
+                if (rows.length === 0) {
+
+                    table.innerHTML =
+                        '<tr><td colspan="5">No matching records found.</td></tr>';
+
+                    document.getElementById("tableNote").textContent = "";
+                    return;
+                }
+
+                rows.slice(0, 100).forEach(row => {
+
+                    const tr = document.createElement("tr");
+
+                    [
+                        row.date,
+                        row.product,
+                        row.category,
+                        money(row.sales),
+                        row.quantity
+
+                    ].forEach(value => {
+
+                        const td = document.createElement("td");
+
+                        td.textContent = value ?? "";
+
+                        tr.appendChild(td);
+                    });
+
+                    table.appendChild(tr);
+                });
+
+                document.getElementById("tableNote").textContent =
+                    rows.length > 100
+                        ? `Showing first 100 of ${rows.length} records.`
+                        : `Showing all ${rows.length} records.`;
+            }
+
+            // BUTTON EVENTS
+
+            document.getElementById("uploadButton")
+                .addEventListener("click", uploadDataset);
+
+            document.getElementById("refreshButton")
+                .addEventListener("click", loadDashboard);
+
+            datasetSelect.addEventListener("change", () => {
+
+                categorySelect.value = "";
+
+                document.getElementById("startDate").value = "";
+                document.getElementById("endDate").value = "";
+
+                loadDashboard();
+            });
+
+            // INITIAL LOAD
+
+            loadDatasets();
+
+    </script>
+
+</body>
+</html>
